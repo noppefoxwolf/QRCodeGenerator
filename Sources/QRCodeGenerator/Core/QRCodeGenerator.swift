@@ -2,15 +2,25 @@ import Foundation
 import CoreImage.CIFilterBuiltins
 import CoreGraphics
 
+/// A class for generating QR codes and rendering them with various styles
 public final class QRCodeGenerator: Sendable {
+    /// The URL to embed in the QR code
     public let url: URL
+    /// Processor for handling embedded images
     private let embeddedImageProcessor: QRCodeEmbeddedImageProcessor
 
+    /// Initializes a QRCodeGenerator
+    /// - Parameters:
+    ///   - url: The URL to embed in the QR code
+    ///   - embeddedImageProcessor: Processor for embedded images (has default value)
     public init(url: URL, embeddedImageProcessor: QRCodeEmbeddedImageProcessor = QRCodeEmbeddedImageProcessor()) {
         self.url = url
         self.embeddedImageProcessor = embeddedImageProcessor
     }
 
+    /// Generates raw QR code data
+    /// - Returns: QR code data
+    /// - Throws: QRCodeError
     public func qrCodeData() throws -> QRCodeData {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(url.absoluteString.utf8)
@@ -28,6 +38,10 @@ public final class QRCodeGenerator: Sendable {
         return try QRCodeData(cgImage)
     }
 
+    /// Generates a QR code image with the specified style
+    /// - Parameter style: Style configuration for the QR code
+    /// - Returns: CGImage of the QR code
+    /// - Throws: QRCodeError
     public func image(with style: QRCodeStyle) throws -> CGImage {
         let qrCodeData = try qrCodeData()
         let cgContext = try createContext(for: qrCodeData, with: style)
