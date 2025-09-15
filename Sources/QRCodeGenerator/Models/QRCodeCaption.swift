@@ -55,13 +55,10 @@ public struct QRCodeCaption: Sendable {
         let attributed = makeAttributedString()
         let framesetter = CTFramesetterCreateWithAttributedString(attributed as CFAttributedString)
 
-        // Flip context for CoreText
+        // Enable antialiasing for text; use default Y-up coordinates
         context.saveGState()
         context.setAllowsAntialiasing(true)
         context.setShouldAntialias(true)
-        context.textMatrix = .identity
-        context.translateBy(x: 0, y: rect.origin.y + rect.height)
-        context.scaleBy(x: 1, y: -1)
 
         // Paragraph is centered; draw within rect inset by margins
         let insetRect = CGRect(
