@@ -5,7 +5,7 @@ import CoreGraphics
 /// A class for generating QR codes and rendering them with various styles
 public final class QRCodeGenerator: Sendable {
     /// The URL to embed in the QR code
-    public let url: URL
+    public let message: String
     /// Processor for handling embedded images
     private let embeddedImageProcessor: QRCodeEmbeddedImageProcessor
 
@@ -13,8 +13,18 @@ public final class QRCodeGenerator: Sendable {
     /// - Parameters:
     ///   - url: The URL to embed in the QR code
     ///   - embeddedImageProcessor: Processor for embedded images (has default value)
-    public init(url: URL, embeddedImageProcessor: QRCodeEmbeddedImageProcessor = QRCodeEmbeddedImageProcessor()) {
-        self.url = url
+    public convenience init(url: URL, embeddedImageProcessor: QRCodeEmbeddedImageProcessor = QRCodeEmbeddedImageProcessor()) {
+        self.init(
+            message: url.absoluteString,
+            embeddedImageProcessor: embeddedImageProcessor
+        )
+    }
+    
+    public init(
+        message: String,
+        embeddedImageProcessor: QRCodeEmbeddedImageProcessor = QRCodeEmbeddedImageProcessor()
+    ) {
+        self.message = message
         self.embeddedImageProcessor = embeddedImageProcessor
     }
 
@@ -23,7 +33,7 @@ public final class QRCodeGenerator: Sendable {
     /// - Throws: QRCodeError
     public func qrCodeData() throws -> QRCodeData {
         let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(url.absoluteString.utf8)
+        filter.message = Data(message.utf8)
         filter.correctionLevel = "H"  // High
 
         guard let ciImage = filter.outputImage else {
