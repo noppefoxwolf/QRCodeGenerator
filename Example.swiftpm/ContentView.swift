@@ -16,10 +16,6 @@ struct ContentView: View {
     @State private var bgRadialOuter = Color(red: 0.9, green: 0.9, blue: 1)
     @State private var radialRadius: Double = 0.8
     @State private var backgroundImage = BackgroundImageOption.twitter
-    @State private var hasCaption = false
-    @State private var captionText = ""
-    @State private var captionColor = Color.black
-    @State private var captionFontSize: Double = 16
 
     enum DotStyleOption: String, CaseIterable, Identifiable {
         case square = "Square"
@@ -118,15 +114,7 @@ struct ContentView: View {
             background: background,
             foregroundColor: foregroundColor.cgColor!,
             dotStyle: selectedDotStyle.dotStyle,
-            embeddedImage: hasEmbeddedImage ? selectedEmbeddedImage.image : nil,
-            caption: hasCaption && !captionText.isEmpty ? QRCodeCaption(
-                text: captionText,
-                color: captionColor.cgColor!,
-                fontName: nil,
-                fontSize: CGFloat(captionFontSize),
-                topMargin: 8,
-                bottomMargin: 8
-            ) : nil
+            embeddedImage: hasEmbeddedImage ? selectedEmbeddedImage.image : nil
         )
     }
 
@@ -165,9 +153,6 @@ struct ContentView: View {
 
                     // 埋め込み画像
                     embeddedImageSection
-
-                    // キャプション
-                    captionSection
                 }
                 .padding()
             }
@@ -299,38 +284,6 @@ struct ContentView: View {
                 Text("Color").font(.subheadline).foregroundColor(.secondary)
                 ColorPicker("Foreground", selection: $foregroundColor).labelsHidden()
                 Spacer()
-            }
-        }
-    }
-
-    private var captionSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Toggle("Caption", isOn: $hasCaption)
-                .font(.headline)
-
-            if hasCaption {
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField("Enter caption", text: $captionText)
-                        .textFieldStyle(.roundedBorder)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
-
-                    HStack {
-                        Text("Color").font(.subheadline).foregroundColor(.secondary)
-                        ColorPicker("Caption Color", selection: $captionColor).labelsHidden()
-                        Spacer()
-                    }
-
-                    HStack {
-                        Text("Font Size")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Slider(value: $captionFontSize, in: 10...32, step: 1)
-                        Text("\(Int(captionFontSize))")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                }
             }
         }
     }
