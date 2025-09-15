@@ -118,10 +118,14 @@ struct ContentView: View {
         )
     }
 
-    private var generatedQRCode: Image? {
+    private var generatedCGImage: CGImage? {
         guard let url = URL(string: urlString) else { return nil }
         let generator = QRCodeGenerator(url: url)
-        guard let cgImage = try? generator.image(with: qrCodeStyle) else { return nil }
+        return try? generator.image(with: qrCodeStyle)
+    }
+
+    private var generatedQRCode: Image? {
+        guard let cgImage = generatedCGImage else { return nil }
         return Image(uiImage: UIImage(cgImage: cgImage))
     }
 
@@ -170,6 +174,12 @@ struct ContentView: View {
                     .frame(maxWidth: 300, maxHeight: 300)
                     .background(Color.gray.opacity(0.1))
                     .cornerRadius(12)
+                if let url = shareURLForCurrentImage {
+                    ShareLink(item: url) {
+                        Label("Share / Save", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
             } else {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color.gray.opacity(0.2))
@@ -275,6 +285,21 @@ struct ContentView: View {
                 ColorPicker("Foreground", selection: $foregroundColor).labelsHidden()
                 Spacer()
             }
+        }
+    }
+
+    // Share handled by ShareLink with file URL
+    private var shareURLForCurrentImage: URL? {
+        guard let cg = generatedCGImage else { return nil }
+        let uiImage = UIImage(cgImage: cg)
+        guard let data = uiImage.pngData() else { return nil }
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("qrcode-\(UUID().uuidString).png")
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
         }
     }
 
