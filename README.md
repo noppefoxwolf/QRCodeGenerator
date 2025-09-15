@@ -6,6 +6,7 @@ A Swift library for generating customized QR codes with various styles and desig
 
 - **Multiple Dot Styles**: Support for square, rounded, circular, diamond, heart, and star dot styles
 - **Flexible Backgrounds**: Background can be a color, gradient, or image
+- **Caption Text**: Optionally render text under the QR code
 - **Embedded Image Support**: Embed logos or images in the center of QR codes
 - **High Resolution Support**: Scalable design for high-quality image generation
 - **Swift Concurrency Support**: Conforms to Sendable protocol for asynchronous processing
@@ -56,7 +57,8 @@ let circleStyle = QRCodeStyle(
     background: ColorQRCodeBackground(color: CGColor(red: 1, green: 1, blue: 1, alpha: 1)),
     foregroundColor: CGColor(red: 0, green: 0, blue: 0, alpha: 1),
     dotStyle: .circle,
-    embeddedImage: nil
+    embeddedImage: nil,
+    caption: QRCodeCaption(text: "Scan me", color: CGColor(gray: 0, alpha: 1), fontSize: 16)
 )
 
 // Rounded dots with diagonal linear gradient background
@@ -72,7 +74,8 @@ let roundedStyle = QRCodeStyle(
     ),
     foregroundColor: CGColor(red: 0, green: 0, blue: 1, alpha: 1),
     dotStyle: .rounded,
-    embeddedImage: nil
+    embeddedImage: nil,
+    caption: nil
 )
 
 let image = try generator.image(with: roundedStyle)
@@ -93,7 +96,8 @@ let styleWithImage = QRCodeStyle(
     ),
     foregroundColor: CGColor(gray: 0, alpha: 1),
     dotStyle: .rounded,
-    embeddedImage: embeddedImage
+    embeddedImage: embeddedImage,
+    caption: QRCodeCaption(text: "example.com", color: CGColor(gray: 0.2, alpha: 1), fontSize: 14)
 )
 
 // Or use an image background (aspect fill)

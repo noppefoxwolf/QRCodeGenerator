@@ -13,6 +13,8 @@ public struct QRCodeStyle: Sendable {
     public let dotStyle: any QRCodeDotDrawing
     /// Embedded image (optional)
     public let embeddedImage: CGImage?
+    /// Caption text rendered below the QR code (optional)
+    public let caption: QRCodeCaption?
 
     /// Initializes QRCodeStyle
     /// - Parameters:
@@ -21,17 +23,18 @@ public struct QRCodeStyle: Sendable {
     ///   - foregroundColor: Foreground color
     ///   - dotStyle: Dot style
     ///   - embeddedImage: Embedded image (optional)
-    public init(scale: Int, background: any QRCodeBackgroundDrawing, foregroundColor: CGColor, dotStyle: any QRCodeDotDrawing, embeddedImage: CGImage?) {
+    public init(scale: Int, background: any QRCodeBackgroundDrawing, foregroundColor: CGColor, dotStyle: any QRCodeDotDrawing, embeddedImage: CGImage?, caption: QRCodeCaption? = nil) {
         self.scale = scale
         self.background = background
         self.foregroundColor = foregroundColor
         self.dotStyle = dotStyle
         self.embeddedImage = embeddedImage
+        self.caption = caption
     }
 
     /// Convenience initializer for solid color background (backward compatible)
     public init(scale: Int, backgroundColor: CGColor, foregroundColor: CGColor, dotStyle: any QRCodeDotDrawing, embeddedImage: CGImage?) {
-        self.init(scale: scale, background: ColorQRCodeBackground(color: backgroundColor), foregroundColor: foregroundColor, dotStyle: dotStyle, embeddedImage: embeddedImage)
+        self.init(scale: scale, background: ColorQRCodeBackground(color: backgroundColor), foregroundColor: foregroundColor, dotStyle: dotStyle, embeddedImage: embeddedImage, caption: nil)
     }
 
     /// Default QRCodeStyle configuration
@@ -41,7 +44,8 @@ public struct QRCodeStyle: Sendable {
             background: ColorQRCodeBackground(color: CGColor(gray: 1, alpha: 1)),
             foregroundColor: CGColor(gray: 0, alpha: 1),
             dotStyle: .rounded,
-            embeddedImage: nil
+            embeddedImage: nil,
+            caption: nil
         )
     }
 }
