@@ -5,8 +5,8 @@ import CoreGraphics
 public struct QRCodeStyle: Sendable {
     /// QR code scale (multiplier per pixel)
     public let scale: Int
-    /// Background color
-    public let backgroundColor: CGColor
+    /// Background fill
+    public let background: any QRCodeBackgroundDrawing
     /// Foreground color (QR code dot color)
     public let foregroundColor: CGColor
     /// Dot style
@@ -17,23 +17,28 @@ public struct QRCodeStyle: Sendable {
     /// Initializes QRCodeStyle
     /// - Parameters:
     ///   - scale: QR code scale
-    ///   - backgroundColor: Background color
+    ///   - background: Background fill
     ///   - foregroundColor: Foreground color
     ///   - dotStyle: Dot style
     ///   - embeddedImage: Embedded image (optional)
-    public init(scale: Int, backgroundColor: CGColor, foregroundColor: CGColor, dotStyle: any QRCodeDotDrawing, embeddedImage: CGImage?) {
+    public init(scale: Int, background: any QRCodeBackgroundDrawing, foregroundColor: CGColor, dotStyle: any QRCodeDotDrawing, embeddedImage: CGImage?) {
         self.scale = scale
-        self.backgroundColor = backgroundColor
+        self.background = background
         self.foregroundColor = foregroundColor
         self.dotStyle = dotStyle
         self.embeddedImage = embeddedImage
+    }
+
+    /// Convenience initializer for solid color background (backward compatible)
+    public init(scale: Int, backgroundColor: CGColor, foregroundColor: CGColor, dotStyle: any QRCodeDotDrawing, embeddedImage: CGImage?) {
+        self.init(scale: scale, background: ColorQRCodeBackground(color: backgroundColor), foregroundColor: foregroundColor, dotStyle: dotStyle, embeddedImage: embeddedImage)
     }
 
     /// Default QRCodeStyle configuration
     public static var `default`: QRCodeStyle {
         QRCodeStyle(
             scale: 18,
-            backgroundColor: CGColor(gray: 1, alpha: 1),
+            background: ColorQRCodeBackground(color: CGColor(gray: 1, alpha: 1)),
             foregroundColor: CGColor(gray: 0, alpha: 1),
             dotStyle: .rounded,
             embeddedImage: nil

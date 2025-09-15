@@ -4,11 +4,18 @@ import QRCodeGenerator
 struct ContentView: View {
     @State private var urlString = "https://google.com"
     @State private var scale: Double = 18
-    @State private var backgroundColor = Color.white
     @State private var foregroundColor = Color.black
     @State private var selectedDotStyle = DotStyleOption.rounded
     @State private var hasEmbeddedImage = true
     @State private var selectedEmbeddedImage = EmbeddedImageOption.twitter
+    @State private var backgroundOption = BackgroundOption.color
+    @State private var bgColor = Color.white
+    @State private var bgLinearStart = Color.white
+    @State private var bgLinearEnd = Color(red: 0.9, green: 0.9, blue: 1)
+    @State private var bgRadialInner = Color.white
+    @State private var bgRadialOuter = Color(red: 0.9, green: 0.9, blue: 1)
+    @State private var radialRadius: Double = 0.8
+    @State private var backgroundImage = BackgroundImageOption.twitter
 
     enum DotStyleOption: String, CaseIterable, Identifiable {
         case square = "Square"
@@ -51,10 +58,60 @@ struct ContentView: View {
         }
     }
 
+    enum BackgroundOption: String, CaseIterable, Identifiable {
+        case color = "Color"
+        case linear = "Linear Gradient"
+        case radial = "Radial Gradient"
+        case image = "Image"
+
+        var id: String { rawValue }
+    }
+
+    enum BackgroundImageOption: String, CaseIterable, Identifiable {
+        case twitter = "Twitter"
+        case line = "LINE"
+
+        var id: String { rawValue }
+
+        var image: CGImage? {
+            switch self {
+            case .twitter:
+                return UIImage(resource: .logoOfTwitterSvg).cgImage
+            case .line:
+                return UIImage(resource: .lineBrandIcon).cgImage
+            }
+        }
+    }
+
+    private var background: any QRCodeBackgroundDrawing {
+        switch backgroundOption {
+        case .color:
+            return ColorQRCodeBackground(color: bgColor.cgColor!)
+        case .linear:
+            return LinearGradientQRCodeBackground(
+                colors: [bgLinearStart.cgColor!, bgLinearEnd.cgColor!],
+                start: CGPoint(x: 0, y: 0),
+                end: CGPoint(x: 1, y: 1)
+            )
+        case .radial:
+            return RadialGradientQRCodeBackground(
+                colors: [bgRadialInner.cgColor!, bgRadialOuter.cgColor!],
+                center: CGPoint(x: 0.5, y: 0.5),
+                radius: CGFloat(radialRadius)
+            )
+        case .image:
+            if let img = backgroundImage.image {
+                return ImageQRCodeBackground(image: img, contentMode: .aspectFill)
+            } else {
+                return ColorQRCodeBackground(color: .init(gray: 1, alpha: 1))
+            }
+        }
+    }
+
     private var qrCodeStyle: QRCodeStyle {
         QRCodeStyle(
             scale: Int(scale),
-            backgroundColor: backgroundColor.cgColor!,
+            background: background,
             foregroundColor: foregroundColor.cgColor!,
             dotStyle: selectedDotStyle.dotStyle,
             embeddedImage: hasEmbeddedImage ? selectedEmbeddedImage.image : nil
@@ -81,8 +138,11 @@ struct ContentView: View {
                     // スケール調整
                     scaleSection
 
-                    // 色設定
-                    colorSection
+                    // 背景設定
+                    backgroundSection
+
+                    // 色設定（前景）
+                    foregroundSection
 
                     // ドットスタイル
                     dotStyleSection
@@ -149,28 +209,70 @@ struct ContentView: View {
         }
     }
 
-    private var colorSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Colors")
+    private var backgroundSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Background")
                 .font(.headline)
 
-            HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Background")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    ColorPicker("Background", selection: $backgroundColor)
-                        .labelsHidden()
+            Picker("Background", selection: $backgroundOption) {
+                ForEach(BackgroundOption.allCases) { option in
+                    Text(option.rawValue).tag(option)
                 }
+            }
+            .pickerStyle(.segmented)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Foreground")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    ColorPicker("Foreground", selection: $foregroundColor)
-                        .labelsHidden()
+            Group {
+                switch backgroundOption {
+                case .color:
+                    HStack {
+                        Text("Color").font(.subheadline).foregroundColor(.secondary)
+                        ColorPicker("Color", selection: $bgColor).labelsHidden()
+                        Spacer()
+                    }
+                case .linear:
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Linear Gradient Colors").font(.subheadline).foregroundColor(.secondary)
+                        HStack {
+                            ColorPicker("Start", selection: $bgLinearStart).labelsHidden()
+                            ColorPicker("End", selection: $bgLinearEnd).labelsHidden()
+                            Spacer()
+                        }
+                    }
+                case .radial:
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Radial Gradient Colors").font(.subheadline).foregroundColor(.secondary)
+                        HStack {
+                            ColorPicker("Inner", selection: $bgRadialInner).labelsHidden()
+                            ColorPicker("Outer", selection: $bgRadialOuter).labelsHidden()
+                            Spacer()
+                        }
+                        HStack {
+                            Text("Radius").font(.subheadline).foregroundColor(.secondary)
+                            Slider(value: $radialRadius, in: 0.1...1.2)
+                        }
+                    }
+                case .image:
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Background Image").font(.subheadline).foregroundColor(.secondary)
+                        Picker("Image", selection: $backgroundImage) {
+                            ForEach(BackgroundImageOption.allCases) { option in
+                                Text(option.rawValue).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
                 }
+            }
+        }
+    }
 
+    private var foregroundSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Foreground")
+                .font(.headline)
+            HStack {
+                Text("Color").font(.subheadline).foregroundColor(.secondary)
+                ColorPicker("Foreground", selection: $foregroundColor).labelsHidden()
                 Spacer()
             }
         }

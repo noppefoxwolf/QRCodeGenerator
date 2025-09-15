@@ -5,7 +5,7 @@ A Swift library for generating customized QR codes with various styles and desig
 ## Features
 
 - **Multiple Dot Styles**: Support for square, rounded, circular, diamond, heart, and star dot styles
-- **Custom Color Settings**: Freely configure background and foreground colors
+- **Flexible Backgrounds**: Background can be a color, gradient, or image
 - **Embedded Image Support**: Embed logos or images in the center of QR codes
 - **High Resolution Support**: Scalable design for high-quality image generation
 - **Swift Concurrency Support**: Conforms to Sendable protocol for asynchronous processing
@@ -50,19 +50,26 @@ do {
 ### Changing Dot Styles
 
 ```swift
-// Circle dots
+// Circle dots with solid background color
 let circleStyle = QRCodeStyle(
     scale: 20,
-    backgroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+    background: ColorQRCodeBackground(color: CGColor(red: 1, green: 1, blue: 1, alpha: 1)),
     foregroundColor: CGColor(red: 0, green: 0, blue: 0, alpha: 1),
     dotStyle: .circle,
     embeddedImage: nil
 )
 
-// Rounded dots
+// Rounded dots with diagonal linear gradient background
 let roundedStyle = QRCodeStyle(
     scale: 20,
-    backgroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+    background: LinearGradientQRCodeBackground(
+        colors: [
+            CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+            CGColor(red: 0.9, green: 0.95, blue: 1, alpha: 1)
+        ],
+        start: CGPoint(x: 0, y: 0),
+        end: CGPoint(x: 1, y: 1)
+    ),
     foregroundColor: CGColor(red: 0, green: 0, blue: 1, alpha: 1),
     dotStyle: .rounded,
     embeddedImage: nil
@@ -79,11 +86,24 @@ let embeddedImage: CGImage = // Your image
 
 let styleWithImage = QRCodeStyle(
     scale: 18,
-    backgroundColor: CGColor(gray: 1, alpha: 1),
+    background: RadialGradientQRCodeBackground(
+        colors: [CGColor(gray: 1, alpha: 1), CGColor(gray: 0.95, alpha: 1)],
+        center: CGPoint(x: 0.5, y: 0.5),
+        radius: 0.85
+    ),
     foregroundColor: CGColor(gray: 0, alpha: 1),
     dotStyle: .rounded,
     embeddedImage: embeddedImage
 )
+
+// Or use an image background (aspect fill)
+// let styleWithImageBg = QRCodeStyle(
+//     scale: 18,
+//     background: ImageQRCodeBackground(image: yourCGImage, contentMode: .aspectFill),
+//     foregroundColor: CGColor(gray: 0, alpha: 1),
+//     dotStyle: .rounded,
+//     embeddedImage: embeddedImage
+// )
 
 let image = try generator.image(with: styleWithImage)
 ```

@@ -100,14 +100,8 @@ public final class QRCodeGenerator: Sendable {
     }
 
     private func drawBackground(in context: CGContext, with style: QRCodeStyle, size: (width: Int, height: Int)) {
-        // 背景色が白の場合は描画をスキップ（デフォルトで白いため）
-        let whiteColor = CGColor(gray: 1, alpha: 1)
-        if style.backgroundColor == whiteColor {
-            return
-        }
-
-        context.setFillColor(style.backgroundColor)
-        context.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height))
+        let rect = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+        style.background.drawBackground(in: context, rect: rect)
     }
 
     private func drawDots(qrCodeData: QRCodeData, in context: CGContext, with style: QRCodeStyle) {
@@ -176,4 +170,3 @@ public final class QRCodeGenerator: Sendable {
         context.draw(image, in: embeddedRect)
     }
 }
-
