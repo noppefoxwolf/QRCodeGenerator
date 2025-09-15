@@ -4,7 +4,7 @@ A Swift library for generating customized QR codes with various styles and desig
 
 ## Features
 
-- **Multiple Dot Styles**: Support for square, rounded, and circular dot styles
+- **Multiple Dot Styles**: Support for square, rounded, circular, and diamond dot styles
 - **Custom Color Settings**: Freely configure background and foreground colors
 - **Embedded Image Support**: Embed logos or images in the center of QR codes
 - **High Resolution Support**: Scalable design for high-quality image generation
@@ -93,6 +93,7 @@ let image = try generator.image(with: styleWithImage)
 - `.square`: Square dots
 - `.rounded`: Rounded corner dots
 - `.circle`: Circular dots
+- `.diamond`: Diamond-shaped dots (rotated squares)
 
 ## Error Handling
 

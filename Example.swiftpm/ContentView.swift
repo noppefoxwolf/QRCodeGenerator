@@ -14,6 +14,7 @@ struct ContentView: View {
         case square = "Square"
         case rounded = "Rounded"
         case circle = "Circle"
+        case diamond = "Diamond"
 
         var id: String { rawValue }
 
@@ -22,6 +23,7 @@ struct ContentView: View {
             case .square: return .square
             case .rounded: return .rounded
             case .circle: return .circle
+            case .diamond: return .diamond
             }
         }
     }
